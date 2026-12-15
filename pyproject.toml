@@ -1,0 +1,35 @@
+[project]
+name = "ml-production-project"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "joblib>=1.6.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "python-dotenv>=1.2.4",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "pre-commit>=4.7.0",
+    "ruff>=0.17.7",
+]
+
+
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
