@@ -24,6 +24,7 @@ venv/
 
 # Model artifacts
 models/*.joblib
+!models/breast_cancer_pipeline.joblib
 
 # IDE
 .vscode/
