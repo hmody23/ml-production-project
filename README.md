@@ -101,6 +101,23 @@ models/breast_cancer_pipeline.joblib
 
 No model retraining is required to start the prediction API.
 
+## Environment Setup
+
+Create your local `.env` file from the example:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Default | Description |
+|---|---|---|
+| `LOG_LEVEL` | `INFO` | Logging level |
+| `MODEL_PATH` | `models/breast_cancer_pipeline.joblib` | Model artifact path, relative to the project root |
+| `RANDOM_STATE` | `42` | Seed for the train/test split (training only) |
+| `TEST_SIZE` | `0.2` | Test set fraction (training only) |
+
+Every variable has a default, so the API also runs without a `.env` file.
+
 ## Running the Training Pipeline
 
 The original Assignment 01 training workflow can be executed using:
@@ -144,6 +161,22 @@ Stop the server using:
 ```text
 CTRL + C
 ```
+
+## Request Flow
+
+```text
+HTTP/JSON request
+  -> FastAPI endpoint (api.py)
+  -> Pydantic validation (schemas.py)
+  -> saved Scikit-learn pipeline (model_service.py)
+  -> JSON response
+```
+
+1. The client sends the 30 features to `POST /predict`.
+2. Pydantic validates them. Invalid requests get HTTP 422 and never reach the model.
+3. `model_service.py` loads the saved pipeline once and caches it.
+4. The pipeline applies the fitted `StandardScaler`, then `LogisticRegression` predicts the class.
+5. The API returns the predicted class and its label.
 
 ## API Endpoints
 
@@ -277,7 +310,7 @@ Only trusted model artifacts should be loaded because Joblib uses Python object 
 
 ## Code Quality
 
-The project uses Ruff for linting and formatting.
+The project uses Ruff for linting and formatting, Black for formatting, and pre-commit to run these checks before each commit.
 
 Run lint checks:
 
@@ -295,6 +328,24 @@ Apply automatic formatting:
 
 ```bash
 uv run ruff format .
+```
+
+Check formatting with Black:
+
+```bash
+uv run black --check .
+```
+
+Install the pre-commit hooks (once per clone):
+
+```bash
+uv run pre-commit install
+```
+
+Run all hooks manually:
+
+```bash
+uv run pre-commit run --all-files
 ```
 
 ## Troubleshooting

@@ -1,7 +1,7 @@
 import logging
 import sys
 
-from production_app.config import LOG_LEVEL
+from production_app.config import settings
 
 
 def setup_logging() -> None:
@@ -10,7 +10,7 @@ def setup_logging() -> None:
     """
 
     logging.basicConfig(
-        level=getattr(logging, LOG_LEVEL.upper(), logging.INFO),
+        level=getattr(logging, settings.log_level, logging.INFO),
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
         handlers=[
             logging.StreamHandler(sys.stdout),

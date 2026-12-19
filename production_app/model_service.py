@@ -4,7 +4,7 @@ import joblib
 import pandas as pd
 from sklearn.pipeline import Pipeline
 
-from production_app.config import MODEL_DIR, MODEL_PATH
+from production_app.config import settings
 from production_app.logging_config import get_logger
 from production_app.schemas import FEATURE_NAMES
 
@@ -17,13 +17,13 @@ _model: Pipeline | None = None
 def save_model(model: Pipeline) -> Path:
     """Save the trained model to disk."""
 
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    settings.model_path.parent.mkdir(parents=True, exist_ok=True)
 
-    joblib.dump(model, MODEL_PATH)
+    joblib.dump(model, settings.model_path)
 
-    logger.info("Model saved successfully: %s", MODEL_PATH)
+    logger.info("Model saved successfully: %s", settings.model_path)
 
-    return MODEL_PATH
+    return settings.model_path
 
 
 def load_model() -> Pipeline:
@@ -34,11 +34,11 @@ def load_model() -> Pipeline:
     if _model is not None:
         return _model
 
-    if not MODEL_PATH.exists():
+    if not settings.model_path.exists():
         raise FileNotFoundError("Model artifact is unavailable")
 
     try:
-        loaded_model = joblib.load(MODEL_PATH)
+        loaded_model = joblib.load(settings.model_path)
 
         if not isinstance(loaded_model, Pipeline):
             raise ValueError("Invalid model artifact")

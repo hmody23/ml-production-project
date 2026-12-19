@@ -1,25 +1,26 @@
+"""All project settings in one place."""
+
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Project root directory
-BASE_DIR = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
 
-# Load environment variables
-load_dotenv(BASE_DIR / ".env")
 
-# Application settings
-APP_ENV = os.getenv("APP_ENV", "development")
-LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+@dataclass(frozen=True)
+class Settings:
+    model_path: Path
+    log_level: str
+    test_size: float
+    random_state: int
 
-# Machine Learning settings
-RANDOM_STATE = int(os.getenv("RANDOM_STATE", "42"))
-TEST_SIZE = float(os.getenv("TEST_SIZE", "0.2"))
 
-# Model settings
-MODEL_DIR = BASE_DIR / "models"
-MODEL_PATH = MODEL_DIR / "breast_cancer_pipeline.joblib"
-
-# Dataset settings
-DATASET_NAME = "breast_cancer"
+settings = Settings(
+    model_path=ROOT / os.getenv("MODEL_PATH", "models/breast_cancer_pipeline.joblib"),
+    log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    test_size=float(os.getenv("TEST_SIZE", "0.2")),
+    random_state=int(os.getenv("RANDOM_STATE", "42")),
+)
